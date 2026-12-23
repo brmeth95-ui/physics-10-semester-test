@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Полугодовая контрольная работа по физике — 10 класс</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#66748a;--accent:#2457c5;--accent2:#173d91;--line:#e1e7f0;--good:#137547;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#132c59,#2862c8);color:#fff;padding:34px 18px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}
+header h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:0 0 10px}
+header p{margin:0;color:#e3ebff}
+main{padding:24px 0 50px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 5px 18px #1c37600b}
+h2{font-size:21px;margin:0 0 14px}.intro{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label.field{display:block;font-weight:600;font-size:14px;color:#34445c}
+input[type=text],select{width:100%;margin-top:6px;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+.progressline{height:8px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:12px 0 6px}.progress{height:100%;width:0;background:var(--accent);transition:width .2s}
+.q{padding:18px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.q h3{font-size:17px;margin:0 0 12px}.num{color:var(--accent);font-weight:800;margin-right:6px}
+.options{display:grid;gap:8px}.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.option:hover{border-color:#9bb4e8;background:#f8faff}.option input{margin-top:5px;accent-color:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:10px;padding:12px 18px;font:600 16px inherit;cursor:pointer}
+.primary{background:var(--accent);color:white}.primary:hover{background:var(--accent2)}.secondary{background:#e9eef7;color:#233b63}
+button:disabled{opacity:.5;cursor:not-allowed}
+.error{color:var(--bad);font-weight:600;margin-top:10px;display:none}
+#result{display:none}.result-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.grade{font-size:46px;font-weight:850;color:var(--accent);line-height:1}
+.result-table{width:100%;border-collapse:collapse;margin-top:16px}.result-table th,.result-table td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.result-table th{color:var(--muted);width:38%;font-weight:600}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:17px}.result-table th,.result-table td{padding:8px 5px}}
+@media print{body{background:#fff}.no-print,header{display:none!important}main{padding:0}.card{box-shadow:none;border:0}#result{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Полугодовая контрольная работа по физике</h1>
+<p>10 класс · 20 вопросов · Выберите один правильный ответ в каждом задании</p>
+</div></header>
+<main class="wrap">
+<section class="card" id="student-card">
+<h2>Данные ученика</h2>
+<p class="intro">Перед началом укажите фамилию, имя и класс. Эти данные будут отображены в итоговом результате.</p>
+<div class="grid" style="margin-top:16px">
+<label class="field">Фамилия<input id="surname" type="text" maxlength="50" placeholder="Например, Иванов" autocomplete="family-name"></label>
+<label class="field">Имя<input id="firstname" type="text" maxlength="50" placeholder="Например, Иван" autocomplete="given-name"></label>
+<label class="field">Класс<input id="className" type="text" maxlength="12" placeholder="Например, 10А"></label>
+</div>
+<p class="error" id="student-error">Заполните фамилию, имя и класс перед началом работы.</p>
+</section>
+<section class="card" id="test-card">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+<h2 style="margin:0">Задания</h2><strong id="counter">Отвечено: 0 из 20</strong>
+</div>
+<div class="progressline"><div class="progress" id="progress"></div></div>
+<div id="questions"></div>
+<div class="actions no-print">
+<button class="primary" id="submit">Завершить работу и узнать результат</button>
+<button class="secondary" id="reset" type="button">Сбросить ответы</button>
+</div>
+<p class="error" id="test-error">Ответьте на все 20 вопросов, чтобы завершить работу.</p>
+</section>
+<section class="card" id="result">
+<div class="result-top">
+<div><h2 style="margin-bottom:4px">Результат контрольной работы</h2><p class="intro">Полугодовая контрольная работа по физике · 10 класс</p></div>
+<div class="grade" id="grade-number">5</div>
+</div>
+<table class="result-table">
+<tr><th>Фамилия, имя</th><td id="r-name"></td></tr>
+<tr><th>Класс</th><td id="r-class"></td></tr>
+<tr><th>Тема работы</th><td>Полугодовая контрольная работа по физике</td></tr>
+<tr><th>Количество вопросов</th><td>20</td></tr>
+<tr><th>Правильных ответов</th><td id="r-score"></td></tr>
+<tr><th>Набранные баллы</th><td id="r-points"></td></tr>
+<tr><th>Оценка</th><td><strong id="r-grade"></strong></td></tr>
+</table>
+<p id="result-message" style="font-weight:600;margin:16px 0 0"></p>
+<p class="note">Результат формируется в этом браузере после завершения теста. Для сохранения можно распечатать эту страницу или выбрать «Сохранить как PDF».</p>
+<div class="actions no-print">
+<button class="primary" onclick="window.print()">Распечатать результат / сохранить PDF</button>
+<button class="secondary" id="again">Пройти заново</button>
+</div>
+</section>
+</main>
+<script>
+const questions = [
+{q:"Как называется раздел механики, изучающий причины изменения движения тел?",a:["Кинематика","Динамика","Статика","Оптика"],c:1},
+{q:"Какую физическую величину измеряют в метрах в секунду (м/с)?",a:["Ускорение","Силу","Скорость","Импульс"],c:2},
+{q:"Тело движется равномерно и прямолинейно. Каково его ускорение?",a:["Равно нулю","Постоянно и отлично от нуля","Увеличивается","Уменьшается"],c:0},
+{q:"Как записывается второй закон Ньютона для постоянной массы тела?",a:["F = m/a","F = ma","F = mv","F = mg²"],c:1},
+{q:"Сила тяжести, действующая на тело массой 2 кг (g ≈ 10 Н/кг), равна:",a:["2 Н","5 Н","20 Н","200 Н"],c:2},
+{q:"В каких единицах СИ измеряется импульс тела?",a:["Ньютон","Джоуль","Килограмм·метр в секунду","Ватт"],c:2},
+{q:"Как направлена сила трения скольжения?",a:["По направлению движения","Против относительного движения поверхностей","Вертикально вверх","К центру Земли"],c:1},
+{q:"Какая сила является причиной движения планет вокруг Солнца?",a:["Сила упругости","Сила трения","Сила всемирного тяготения","Архимедова сила"],c:2},
+{q:"Работа постоянной силы вычисляется по формуле:",a:["A = Fs cos α","A = F/s","A = mv","A = Pt²"],c:0},
+{q:"В каких единицах измеряется механическая энергия?",a:["Ватт","Джоуль","Паскаль","Кулон"],c:1},
+{q:"Как изменяется кинетическая энергия тела при увеличении его скорости в 2 раза (масса постоянна)?",a:["Увеличивается в 2 раза","Увеличивается в 4 раза","Уменьшается в 2 раза","Не изменяется"],c:1},
+{q:"Какой энергией обладает поднятое над Землёй неподвижное тело?",a:["Только кинетической","Потенциальной энергией тяжести","Внутренней энергией, равной нулю","Электрической"],c:1},
+{q:"Что характеризует внутренняя энергия тела?",a:["Только движение тела как целого","Энергию хаотического движения и взаимодействия частиц","Только положение тела относительно Земли","Только скорость центра масс"],c:1},
+{q:"Какая температура соответствует абсолютному нулю по шкале Цельсия приблизительно?",a:["0 °C","−100 °C","−273 °C","−373 °C"],c:2},
+{q:"Как называется процесс передачи энергии от более нагретого тела к менее нагретому без переноса вещества?",a:["Теплопередача","Механическая работа","Диффузия","Инерция"],c:0},
+{q:"Как изменяется средняя кинетическая энергия хаотического движения молекул идеального газа при повышении абсолютной температуры?",a:["Уменьшается","Не изменяется","Увеличивается","Становится равной нулю"],c:2},
+{q:"Какой газовый закон описывает зависимость давления данной массы газа от объёма при постоянной температуре?",a:["Закон Гука","Закон Бойля — Мариотта","Закон Ома","Закон Архимеда"],c:1},
+{q:"Что происходит с давлением идеального газа в закрытом сосуде постоянного объёма при нагревании?",a:["Увеличивается","Уменьшается","Остаётся неизменным при любом нагревании","Становится нулевым"],c:0},
+{q:"Как называется изменение внутренней энергии тела без совершения работы, происходящее при контакте тел разной температуры?",a:["Теплопередача","Инерция","Деформация","Свободное падение"],c:0},
+{q:"Как формулируется закон сохранения энергии для изолированной системы?",a:["Энергия возникает из ничего","Полная энергия системы остаётся постоянной","Кинетическая энергия всегда равна нулю","Энергия всегда полностью исчезает"],c:1}
+];
+const root=document.getElementById("questions");
+questions.forEach((item,i)=>{
+ const block=document.createElement("div");block.className="q";
+ const h=document.createElement("h3");h.innerHTML='<span class="num">'+(i+1)+'.</span>'+item.q;block.appendChild(h);
+ const opts=document.createElement("div");opts.className="options";
+ item.a.forEach((answer,j)=>{
+  const label=document.createElement("label");label.className="option";
+  const input=document.createElement("input");input.type="radio";input.name="q"+i;input.value=j;
+  input.addEventListener("change",updateProgress);
+  const span=document.createElement("span");span.textContent=answer;
+  label.append(input,span);opts.appendChild(label);
+ });
+ block.appendChild(opts);root.appendChild(block);
+});
+function updateProgress(){
+ const count=questions.filter((_,i)=>document.querySelector('input[name="q'+i+'"]:checked')).length;
+ document.getElementById("counter").textContent="Отвечено: "+count+" из 20";
+ document.getElementById("progress").style.width=(count/20*100)+"%";
+}
+function gradeFor(score){if(score>=18)return 5;if(score>=14)return 4;if(score>=10)return 3;return 2}
+document.getElementById("submit").addEventListener("click",()=>{
+ const surname=document.getElementById("surname").value.trim();
+ const firstname=document.getElementById("firstname").value.trim();
+ const className=document.getElementById("className").value.trim();
+ const studentError=document.getElementById("student-error");
+ const testError=document.getElementById("test-error");
+ studentError.style.display="none";testError.style.display="none";
+ if(!surname||!firstname||!className){studentError.style.display="block";document.getElementById("student-card").scrollIntoView({behavior:"smooth"});return}
+ const answers=questions.map((_,i)=>document.querySelector('input[name="q'+i+'"]:checked'));
+ if(answers.some(x=>!x)){testError.style.display="block";testError.scrollIntoView({behavior:"smooth",block:"center"});return}
+ const score=answers.reduce((sum,answer,i)=>sum+(Number(answer.value)===questions[i].c?1:0),0);
+ const grade=gradeFor(score);
+ document.getElementById("r-name").textContent=surname+" "+firstname;
+ document.getElementById("r-class").textContent=className;
+ document.getElementById("r-score").textContent=score+" из 20";
+ document.getElementById("r-points").textContent=score+" из 20";
+ document.getElementById("r-grade").textContent=grade;
+ document.getElementById("grade-number").textContent=grade;
+ document.getElementById("result-message").textContent=grade===5?"Отличный результат!":grade===4?"Хорошая работа!":grade===3?"Зачтён минимальный необходимый уровень.":"Рекомендуется повторить изученные темы и разобрать ошибки.";
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").scrollIntoView({behavior:"smooth"});
+});
+function restart(){
+ document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);
+ document.getElementById("result").style.display="none";
+ updateProgress();document.getElementById("test-card").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("reset").addEventListener("click",restart);
+document.getElementById("again").addEventListener("click",restart);
+</script>
+</body>
+</html>
