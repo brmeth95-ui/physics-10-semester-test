@@ -42,14 +42,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <main class="wrap">
 <section class="card" id="student-card">
 <h2>Данные ученика</h2>
-<p class="intro">Перед началом укажите фамилию, имя и класс. Эти данные будут отображены в итоговом результате.</p>
+<p class="intro">Перед началом укажите фамилию, имя и класс. Эти данные будут отображены в итоговом результате и в журнале учителя.</p>
 <div class="grid" style="margin-top:16px">
 <label class="field">Фамилия<input id="surname" type="text" maxlength="50" placeholder="Например, Иванов" autocomplete="family-name"></label>
 <label class="field">Имя<input id="firstname" type="text" maxlength="50" placeholder="Например, Иван" autocomplete="given-name"></label>
 <label class="field">Класс<input id="className" type="text" maxlength="12" placeholder="Например, 11А"></label>
 </div>
 <div class="actions no-print"><button class="primary" id="start" type="button">Начать контрольную работу</button></div>
-<p class="error" id="student-error">Заполните фамилию, имя и класс перед началом работы.</p>
+<p class="error" id="student-error" role="alert">Укажите фамилию, имя и класс (например, 11А). Используйте буквы в имени и фамилии.</p>
 </section>
 <section class="card" id="test-card" style="display:none">
 <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
@@ -58,32 +58,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="progressline"><div class="progress" id="progress"></div></div>
 <div id="questions"></div>
 <div class="actions no-print">
-<button class="primary" id="submit">Завершить работу и узнать результат</button>
+<button class="primary" id="submit">Отправить работу и узнать результат</button>
 <button class="secondary" id="reset" type="button">Сбросить ответы</button>
 </div>
 <p class="error" id="test-error">Ответьте на все 20 вопросов, чтобы завершить работу.</p>
 </section>
-<section class="card" id="result">
-<div class="result-top">
-<div><h2 style="margin-bottom:4px">Результат контрольной работы</h2><p class="intro">Полугодовая контрольная работа по физике · 11 класс</p></div>
-<div class="grade" id="grade-number">5</div>
-</div>
-<table class="result-table">
-<tr><th>Фамилия, имя</th><td id="r-name"></td></tr>
-<tr><th>Класс</th><td id="r-class"></td></tr>
-<tr><th>Тема работы</th><td>Полугодовая контрольная работа по физике — 11 класс</td></tr>
-<tr><th>Количество вопросов</th><td>20</td></tr>
-<tr><th>Правильных ответов</th><td id="r-score"></td></tr>
-<tr><th>Набранные баллы</th><td id="r-points"></td></tr>
-<tr><th>Оценка</th><td><strong id="r-grade"></strong></td></tr>
-</table>
-<p id="result-message" style="font-weight:600;margin:16px 0 0"></p>
-<p class="note">Результат формируется в этом браузере после завершения теста. Для сохранения можно распечатать эту страницу или выбрать «Сохранить как PDF».</p>
-<div class="actions no-print">
-<button class="primary" onclick="window.print()">Распечатать результат / сохранить PDF</button>
-<button class="secondary" id="again">Пройти заново</button>
-</div>
-</section>
+<p class="note">После отправки откроется страница результата. Фамилия, имя, класс и ответы будут переданы учителю в закрытый журнал. Не закрывайте страницу до подтверждения записи.</p>
+<form id="send-result" action="https://script.google.com/macros/s/AKfycbz8qUsffIZCLsmQ4rqLD1lanUUxbuGfBPNspEEDucvRSN9HGmSYh2PVRcgW0XXEtLd-ig/exec" method="post" hidden></form>
 </main>
 <script>
 const questions = [
@@ -94,8 +75,7 @@ const questions = [
       "Магнитная индукция",
       "Электрическое сопротивление",
       "Электроёмкость"
-    ],
-    "c": 1
+    ]
   },
   {
     "q": "В какой единице СИ измеряется магнитная индукция?",
@@ -104,8 +84,7 @@ const questions = [
       "Вебер",
       "Генри",
       "Фарад"
-    ],
-    "c": 0
+    ]
   },
   {
     "q": "Как определяется направление силы Ампера, действующей на проводник с током в магнитном поле?",
@@ -114,8 +93,7 @@ const questions = [
       "По закону Кулона",
       "По правилу буравчика",
       "По правилу левой руки"
-    ],
-    "c": 3
+    ]
   },
   {
     "q": "Проводник длиной 0,4 м с током 5 А расположен перпендикулярно магнитному полю с индукцией 0,2 Тл. Чему равна сила Ампера?",
@@ -124,8 +102,7 @@ const questions = [
       "4 Н",
       "0,4 Н",
       "10 Н"
-    ],
-    "c": 2
+    ]
   },
   {
     "q": "Чему равна магнитная составляющая силы Лоренца, если заряженная частица движется вдоль линий магнитной индукции?",
@@ -134,8 +111,7 @@ const questions = [
       "qvB",
       "qB/v",
       "qv/B"
-    ],
-    "c": 0
+    ]
   },
   {
     "q": "Как вычисляется магнитный поток через плоскую поверхность площадью S в однородном магнитном поле? α — угол между B и нормалью к поверхности.",
@@ -144,8 +120,7 @@ const questions = [
       "Φ = BS sin α",
       "Φ = B + S",
       "Φ = BS cos α"
-    ],
-    "c": 3
+    ]
   },
   {
     "q": "Площадь контура 0,2 м², магнитная индукция 0,5 Тл. Поле перпендикулярно плоскости контура. Чему равен магнитный поток?",
@@ -154,8 +129,7 @@ const questions = [
       "0,1 Вб",
       "0,7 Вб",
       "0,25 Вб"
-    ],
-    "c": 1
+    ]
   },
   {
     "q": "При каком условии в замкнутом проводящем контуре возникает индукционный ток?",
@@ -164,8 +138,7 @@ const questions = [
       "При любом наличии магнитного поля",
       "При изменении магнитного потока через контур",
       "Только при нагревании контура"
-    ],
-    "c": 2
+    ]
   },
   {
     "q": "Какое правило определяет направление индукционного тока?",
@@ -174,8 +147,7 @@ const questions = [
       "Правило Ленца",
       "Закон Ома",
       "Закон Гука"
-    ],
-    "c": 1
+    ]
   },
   {
     "q": "Магнитный поток через один виток изменился на 0,6 Вб за 0,2 с равномерно. Чему равен модуль ЭДС индукции?",
@@ -184,8 +156,7 @@ const questions = [
       "0,3 В",
       "30 В",
       "3 В"
-    ],
-    "c": 3
+    ]
   },
   {
     "q": "Что называют самоиндукцией?",
@@ -194,8 +165,7 @@ const questions = [
       "Притяжение двух неподвижных зарядов",
       "Нагрев проводника при прохождении тока",
       "Возникновение тока при постоянном магнитном потоке"
-    ],
-    "c": 0
+    ]
   },
   {
     "q": "В какой единице измеряется индуктивность?",
@@ -204,8 +174,7 @@ const questions = [
       "Ампер",
       "Генри",
       "Тесла"
-    ],
-    "c": 2
+    ]
   },
   {
     "q": "Какой формулой выражается энергия магнитного поля катушки с индуктивностью L при токе I?",
@@ -214,8 +183,7 @@ const questions = [
       "LI²/2",
       "L/I",
       "I²/(2L)"
-    ],
-    "c": 1
+    ]
   },
   {
     "q": "Тело совершило 40 полных колебаний за 20 секунд. Чему равна частота колебаний?",
@@ -224,8 +192,7 @@ const questions = [
       "20 Гц",
       "800 Гц",
       "2 Гц"
-    ],
-    "c": 3
+    ]
   },
   {
     "q": "Чему равен период колебаний математического маятника при малой амплитуде?",
@@ -234,8 +201,7 @@ const questions = [
       "T = 2π√(g/l)",
       "T = l/g",
       "T = 2πlg"
-    ],
-    "c": 0
+    ]
   },
   {
     "q": "Как изменится период свободных колебаний груза на пружине при увеличении его массы в 4 раза, если жёсткость пружины постоянна?",
@@ -244,8 +210,7 @@ const questions = [
       "Увеличится в 4 раза",
       "Увеличится в 2 раза",
       "Не изменится"
-    ],
-    "c": 2
+    ]
   },
   {
     "q": "Из каких основных элементов состоит идеальный колебательный контур?",
@@ -254,8 +219,7 @@ const questions = [
       "Катушка и резистор",
       "Конденсатор и диод",
       "Катушка индуктивности и конденсатор"
-    ],
-    "c": 3
+    ]
   },
   {
     "q": "Как называется явление резкого увеличения амплитуды вынужденных колебаний при частоте внешнего воздействия, близкой к собственной частоте системы?",
@@ -264,8 +228,7 @@ const questions = [
       "Резонанс",
       "Поляризация",
       "Дисперсия"
-    ],
-    "c": 1
+    ]
   },
   {
     "q": "Для чего применяется трансформатор переменного напряжения?",
@@ -274,8 +237,7 @@ const questions = [
       "Для непосредственного преобразования переменного тока в постоянный",
       "Для увеличения частоты переменного тока",
       "Для накопления электрического заряда"
-    ],
-    "c": 0
+    ]
   },
   {
     "q": "Электромагнитная волна в вакууме имеет частоту 100 МГц. Чему равна её длина волны при скорости света 3·10⁸ м/с?",
@@ -284,8 +246,7 @@ const questions = [
       "30 м",
       "3 м",
       "300 м"
-    ],
-    "c": 2
+    ]
   }
 ];
 const root=document.getElementById("questions");
@@ -302,51 +263,63 @@ questions.forEach((item,i)=>{
  });
  block.appendChild(opts);root.appendChild(block);
 });
-document.getElementById("start").addEventListener("click",()=>{
- const fields=["surname","firstname","className"].map(id=>document.getElementById(id));
- if(fields.some(x=>!x.value.trim())){document.getElementById("student-error").style.display="block";fields.find(x=>!x.value.trim()).focus();return;}
- document.getElementById("student-error").style.display="none";
- fields.forEach(x=>x.readOnly=true);
- document.getElementById("start").disabled=true;
- document.getElementById("test-card").style.display="block";
- document.getElementById("test-card").scrollIntoView({behavior:"smooth"});
-});
 function updateProgress(){
  const count=questions.filter((_,i)=>document.querySelector('input[name="q'+i+'"]:checked')).length;
  document.getElementById("counter").textContent="Отвечено: "+count+" из 20";
  document.getElementById("progress").style.width=(count/20*100)+"%";
 }
-function gradeFor(score){if(score>=18)return 5;if(score>=14)return 4;if(score>=10)return 3;return 2}
-document.getElementById("submit").addEventListener("click",()=>{
- const surname=document.getElementById("surname").value.trim();
- const firstname=document.getElementById("firstname").value.trim();
- const className=document.getElementById("className").value.trim();
- const studentError=document.getElementById("student-error");
- const testError=document.getElementById("test-error");
- studentError.style.display="none";testError.style.display="none";
- if(!surname||!firstname||!className){studentError.style.display="block";document.getElementById("student-card").scrollIntoView({behavior:"smooth"});return}
- const answers=questions.map((_,i)=>document.querySelector('input[name="q'+i+'"]:checked'));
- if(answers.some(x=>!x)){testError.style.display="block";testError.scrollIntoView({behavior:"smooth",block:"center"});return}
- const score=answers.reduce((sum,answer,i)=>sum+(Number(answer.value)===questions[i].c?1:0),0);
- const grade=gradeFor(score);
- document.getElementById("r-name").textContent=surname+" "+firstname;
- document.getElementById("r-class").textContent=className;
- document.getElementById("r-score").textContent=score+" из 20";
- document.getElementById("r-points").textContent=score+" из 20";
- document.getElementById("r-grade").textContent=grade;
- document.getElementById("grade-number").textContent=grade;
- document.getElementById("result-message").textContent=grade===5?"Отличный результат!":grade===4?"Хорошая работа!":grade===3?"Зачтён минимальный необходимый уровень.":"Рекомендуется повторить изученные темы и разобрать ошибки.";
- document.getElementById("test-card").style.display="none";
- document.getElementById("result").style.display="block";
- document.getElementById("result").scrollIntoView({behavior:"smooth"});
-});
-function restart(){
- document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);
- document.getElementById("result").style.display="none";
- updateProgress();document.getElementById("test-card").scrollIntoView({behavior:"smooth"});
+const gradeLevel = 11;
+const form = document.getElementById("send-result");
+const submit = document.getElementById("submit");
+const start = document.getElementById("start");
+let sending = false;
+let lastSignature = "";
+let lastId = "";
+function studentData(){
+ const clean = s => String(s || "").trim().replace(/\s+/g," ");
+ const surname=clean(document.getElementById("surname").value);
+ const firstname=clean(document.getElementById("firstname").value);
+ const className=clean(document.getElementById("className").value).toUpperCase().replace(/\s+/g,"");
+ const validName=s=>s.length<=60&&/^[А-Яа-яЁёA-Za-zӘәӨөҮүҔҕҤҥҺһЇїІі][А-Яа-яЁёA-Za-zӘәӨөҮүҔҕҤҥҺһЇїІі '\-]*$/.test(s);
+ return validName(surname)&&validName(firstname)&&new RegExp("^"+gradeLevel+"[А-ЯЁA-Z]?$").test(className)?{surname,firstname,className}:null;
 }
-document.getElementById("reset").addEventListener("click",restart);
-document.getElementById("again").addEventListener("click",()=>location.reload());
+function showStudentError(){
+ const error=document.getElementById("student-error");
+ error.style.display="block"; error.scrollIntoView({behavior:"smooth",block:"center"});
+}
+start.addEventListener("click",()=>{
+ if(!studentData()){showStudentError();return;}
+ document.getElementById("student-error").style.display="none";
+ document.getElementById("test-card").style.display="block";
+ ["surname","firstname","className"].forEach(id=>document.getElementById(id).readOnly=true);
+ start.disabled=true;
+ document.getElementById("test-card").scrollIntoView({behavior:"smooth"});
+});
+submit.addEventListener("click",()=>{
+ if(sending)return;
+ const student=studentData(); const error=document.getElementById("test-error");
+ error.style.display="none";
+ if(!student){showStudentError();return;}
+ const selected=questions.map((_,i)=>document.querySelector('input[name="q'+i+'"]:checked'));
+ if(selected.some(x=>!x)){error.style.display="block";error.scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const answers=JSON.stringify(selected.map(x=>Number(x.value)));
+ const signature=JSON.stringify([student,answers]);
+ if(signature!==lastSignature){lastId=crypto.randomUUID();lastSignature=signature;}
+ const payload={exam:String(gradeLevel),...student,answers,id:lastId};
+ form.replaceChildren();
+ for(const [name,value] of Object.entries(payload)){
+  const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);
+ }
+ sending=true;submit.disabled=true;submit.textContent="Отправка результата…";
+ form.submit();
+});
+window.addEventListener("pageshow",()=>{sending=false;submit.disabled=false;submit.textContent="Отправить работу и узнать результат";updateProgress();});
+document.getElementById("reset").addEventListener("click",()=>{
+ if(sending)return;
+ if(!confirm("Сбросить все выбранные ответы?"))return;
+ document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);
+ updateProgress();document.getElementById("test-error").style.display="none";
+});
 </script>
 </body>
 </html>
