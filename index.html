@@ -42,70 +42,212 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <main class="wrap">
 <section class="card" id="student-card">
 <h2>Данные ученика</h2>
-<p class="intro">Перед началом укажите фамилию, имя и класс. Эти данные будут отображены в итоговом результате.</p>
+<p class="intro">Перед началом укажите фамилию, имя и класс. Эти данные будут отображены в итоговом результате и в журнале учителя.</p>
 <div class="grid" style="margin-top:16px">
 <label class="field">Фамилия<input id="surname" type="text" maxlength="50" placeholder="Например, Иванов" autocomplete="family-name"></label>
 <label class="field">Имя<input id="firstname" type="text" maxlength="50" placeholder="Например, Иван" autocomplete="given-name"></label>
 <label class="field">Класс<input id="className" type="text" maxlength="12" placeholder="Например, 10А"></label>
 </div>
-<p class="error" id="student-error">Заполните фамилию, имя и класс перед началом работы.</p>
+<div class="actions no-print"><button class="primary" id="start" type="button">Начать контрольную работу</button></div>
+<p class="error" id="student-error" role="alert">Укажите фамилию, имя и класс (например, 10А). Используйте буквы в имени и фамилии.</p>
 </section>
-<section class="card" id="test-card">
+<section class="card" id="test-card" style="display:none">
 <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
 <h2 style="margin:0">Задания</h2><strong id="counter">Отвечено: 0 из 20</strong>
 </div>
 <div class="progressline"><div class="progress" id="progress"></div></div>
 <div id="questions"></div>
 <div class="actions no-print">
-<button class="primary" id="submit">Завершить работу и узнать результат</button>
+<button class="primary" id="submit">Отправить работу и узнать результат</button>
 <button class="secondary" id="reset" type="button">Сбросить ответы</button>
 </div>
 <p class="error" id="test-error">Ответьте на все 20 вопросов, чтобы завершить работу.</p>
 </section>
-<section class="card" id="result">
-<div class="result-top">
-<div><h2 style="margin-bottom:4px">Результат контрольной работы</h2><p class="intro">Полугодовая контрольная работа по физике · 10 класс</p></div>
-<div class="grade" id="grade-number">5</div>
-</div>
-<table class="result-table">
-<tr><th>Фамилия, имя</th><td id="r-name"></td></tr>
-<tr><th>Класс</th><td id="r-class"></td></tr>
-<tr><th>Тема работы</th><td>Полугодовая контрольная работа по физике</td></tr>
-<tr><th>Количество вопросов</th><td>20</td></tr>
-<tr><th>Правильных ответов</th><td id="r-score"></td></tr>
-<tr><th>Набранные баллы</th><td id="r-points"></td></tr>
-<tr><th>Оценка</th><td><strong id="r-grade"></strong></td></tr>
-</table>
-<p id="result-message" style="font-weight:600;margin:16px 0 0"></p>
-<p class="note">Результат формируется в этом браузере после завершения теста. Для сохранения можно распечатать эту страницу или выбрать «Сохранить как PDF».</p>
-<div class="actions no-print">
-<button class="primary" onclick="window.print()">Распечатать результат / сохранить PDF</button>
-<button class="secondary" id="again">Пройти заново</button>
-</div>
-</section>
+<p class="note">После отправки откроется страница результата. Фамилия, имя, класс и ответы будут переданы учителю в закрытый журнал. Не закрывайте страницу до подтверждения записи.</p>
+<form id="send-result" action="https://script.google.com/macros/s/AKfycbz8qUsffIZCLsmQ4rqLD1lanUUxbuGfBPNspEEDucvRSN9HGmSYh2PVRcgW0XXEtLd-ig/exec" method="post" hidden></form>
 </main>
 <script>
 const questions = [
-{q:"Как называется раздел механики, изучающий причины изменения движения тел?",a:["Кинематика","Динамика","Статика","Оптика"],c:1},
-{q:"Какую физическую величину измеряют в метрах в секунду (м/с)?",a:["Ускорение","Силу","Скорость","Импульс"],c:2},
-{q:"Тело движется равномерно и прямолинейно. Каково его ускорение?",a:["Равно нулю","Постоянно и отлично от нуля","Увеличивается","Уменьшается"],c:0},
-{q:"Как записывается второй закон Ньютона для постоянной массы тела?",a:["F = m/a","F = ma","F = mv","F = mg²"],c:1},
-{q:"Сила тяжести, действующая на тело массой 2 кг (g ≈ 10 Н/кг), равна:",a:["2 Н","5 Н","20 Н","200 Н"],c:2},
-{q:"В каких единицах СИ измеряется импульс тела?",a:["Ньютон","Джоуль","Килограмм·метр в секунду","Ватт"],c:2},
-{q:"Как направлена сила трения скольжения?",a:["По направлению движения","Против относительного движения поверхностей","Вертикально вверх","К центру Земли"],c:1},
-{q:"Какая сила является причиной движения планет вокруг Солнца?",a:["Сила упругости","Сила трения","Сила всемирного тяготения","Архимедова сила"],c:2},
-{q:"Работа постоянной силы вычисляется по формуле:",a:["A = Fs cos α","A = F/s","A = mv","A = Pt²"],c:0},
-{q:"В каких единицах измеряется механическая энергия?",a:["Ватт","Джоуль","Паскаль","Кулон"],c:1},
-{q:"Как изменяется кинетическая энергия тела при увеличении его скорости в 2 раза (масса постоянна)?",a:["Увеличивается в 2 раза","Увеличивается в 4 раза","Уменьшается в 2 раза","Не изменяется"],c:1},
-{q:"Какой энергией обладает поднятое над Землёй неподвижное тело?",a:["Только кинетической","Потенциальной энергией тяжести","Внутренней энергией, равной нулю","Электрической"],c:1},
-{q:"Что характеризует внутренняя энергия тела?",a:["Только движение тела как целого","Энергию хаотического движения и взаимодействия частиц","Только положение тела относительно Земли","Только скорость центра масс"],c:1},
-{q:"Какая температура соответствует абсолютному нулю по шкале Цельсия приблизительно?",a:["0 °C","−100 °C","−273 °C","−373 °C"],c:2},
-{q:"Как называется процесс передачи энергии от более нагретого тела к менее нагретому без переноса вещества?",a:["Теплопередача","Механическая работа","Диффузия","Инерция"],c:0},
-{q:"Как изменяется средняя кинетическая энергия хаотического движения молекул идеального газа при повышении абсолютной температуры?",a:["Уменьшается","Не изменяется","Увеличивается","Становится равной нулю"],c:2},
-{q:"Какой газовый закон описывает зависимость давления данной массы газа от объёма при постоянной температуре?",a:["Закон Гука","Закон Бойля — Мариотта","Закон Ома","Закон Архимеда"],c:1},
-{q:"Что происходит с давлением идеального газа в закрытом сосуде постоянного объёма при нагревании?",a:["Увеличивается","Уменьшается","Остаётся неизменным при любом нагревании","Становится нулевым"],c:0},
-{q:"Как называется изменение внутренней энергии тела без совершения работы, происходящее при контакте тел разной температуры?",a:["Теплопередача","Инерция","Деформация","Свободное падение"],c:0},
-{q:"Как формулируется закон сохранения энергии для изолированной системы?",a:["Энергия возникает из ничего","Полная энергия системы остаётся постоянной","Кинетическая энергия всегда равна нулю","Энергия всегда полностью исчезает"],c:1}
+  {
+    "q": "Как называется раздел механики, изучающий причины изменения движения тел?",
+    "a": [
+      "Кинематика",
+      "Динамика",
+      "Статика",
+      "Оптика"
+    ]
+  },
+  {
+    "q": "Какую физическую величину измеряют в метрах в секунду (м/с)?",
+    "a": [
+      "Ускорение",
+      "Силу",
+      "Скорость",
+      "Импульс"
+    ]
+  },
+  {
+    "q": "Тело движется равномерно и прямолинейно. Каково его ускорение?",
+    "a": [
+      "Равно нулю",
+      "Постоянно и отлично от нуля",
+      "Увеличивается",
+      "Уменьшается"
+    ]
+  },
+  {
+    "q": "Как записывается второй закон Ньютона для постоянной массы тела?",
+    "a": [
+      "F = m/a",
+      "F = ma",
+      "F = mv",
+      "F = mg²"
+    ]
+  },
+  {
+    "q": "Сила тяжести, действующая на тело массой 2 кг (g ≈ 10 Н/кг), равна:",
+    "a": [
+      "2 Н",
+      "5 Н",
+      "20 Н",
+      "200 Н"
+    ]
+  },
+  {
+    "q": "В каких единицах СИ измеряется импульс тела?",
+    "a": [
+      "Ньютон",
+      "Джоуль",
+      "Килограмм·метр в секунду",
+      "Ватт"
+    ]
+  },
+  {
+    "q": "Как направлена сила трения скольжения?",
+    "a": [
+      "По направлению движения",
+      "Против относительного движения поверхностей",
+      "Вертикально вверх",
+      "К центру Земли"
+    ]
+  },
+  {
+    "q": "Какая сила является причиной движения планет вокруг Солнца?",
+    "a": [
+      "Сила упругости",
+      "Сила трения",
+      "Сила всемирного тяготения",
+      "Архимедова сила"
+    ]
+  },
+  {
+    "q": "Работа постоянной силы вычисляется по формуле:",
+    "a": [
+      "A = Fs cos α",
+      "A = F/s",
+      "A = mv",
+      "A = Pt²"
+    ]
+  },
+  {
+    "q": "В каких единицах измеряется механическая энергия?",
+    "a": [
+      "Ватт",
+      "Джоуль",
+      "Паскаль",
+      "Кулон"
+    ]
+  },
+  {
+    "q": "Как изменяется кинетическая энергия тела при увеличении его скорости в 2 раза (масса постоянна)?",
+    "a": [
+      "Увеличивается в 2 раза",
+      "Увеличивается в 4 раза",
+      "Уменьшается в 2 раза",
+      "Не изменяется"
+    ]
+  },
+  {
+    "q": "Какой энергией обладает поднятое над Землёй неподвижное тело?",
+    "a": [
+      "Только кинетической",
+      "Потенциальной энергией тяжести",
+      "Внутренней энергией, равной нулю",
+      "Электрической"
+    ]
+  },
+  {
+    "q": "Что характеризует внутренняя энергия тела?",
+    "a": [
+      "Только движение тела как целого",
+      "Энергию хаотического движения и взаимодействия частиц",
+      "Только положение тела относительно Земли",
+      "Только скорость центра масс"
+    ]
+  },
+  {
+    "q": "Какая температура соответствует абсолютному нулю по шкале Цельсия приблизительно?",
+    "a": [
+      "0 °C",
+      "−100 °C",
+      "−273 °C",
+      "−373 °C"
+    ]
+  },
+  {
+    "q": "Как называется процесс передачи энергии от более нагретого тела к менее нагретому без переноса вещества?",
+    "a": [
+      "Теплопередача",
+      "Механическая работа",
+      "Диффузия",
+      "Инерция"
+    ]
+  },
+  {
+    "q": "Как изменяется средняя кинетическая энергия хаотического движения молекул идеального газа при повышении абсолютной температуры?",
+    "a": [
+      "Уменьшается",
+      "Не изменяется",
+      "Увеличивается",
+      "Становится равной нулю"
+    ]
+  },
+  {
+    "q": "Какой газовый закон описывает зависимость давления данной массы газа от объёма при постоянной температуре?",
+    "a": [
+      "Закон Гука",
+      "Закон Бойля — Мариотта",
+      "Закон Ома",
+      "Закон Архимеда"
+    ]
+  },
+  {
+    "q": "Что происходит с давлением идеального газа в закрытом сосуде постоянного объёма при нагревании?",
+    "a": [
+      "Увеличивается",
+      "Уменьшается",
+      "Остаётся неизменным при любом нагревании",
+      "Становится нулевым"
+    ]
+  },
+  {
+    "q": "Как называется изменение внутренней энергии тела без совершения работы, происходящее при контакте тел разной температуры?",
+    "a": [
+      "Теплопередача",
+      "Инерция",
+      "Деформация",
+      "Свободное падение"
+    ]
+  },
+  {
+    "q": "Как формулируется закон сохранения энергии для изолированной системы?",
+    "a": [
+      "Энергия возникает из ничего",
+      "Полная энергия системы остаётся постоянной",
+      "Кинетическая энергия всегда равна нулю",
+      "Энергия всегда полностью исчезает"
+    ]
+  }
 ];
 const root=document.getElementById("questions");
 questions.forEach((item,i)=>{
@@ -126,36 +268,58 @@ function updateProgress(){
  document.getElementById("counter").textContent="Отвечено: "+count+" из 20";
  document.getElementById("progress").style.width=(count/20*100)+"%";
 }
-function gradeFor(score){if(score>=18)return 5;if(score>=14)return 4;if(score>=10)return 3;return 2}
-document.getElementById("submit").addEventListener("click",()=>{
- const surname=document.getElementById("surname").value.trim();
- const firstname=document.getElementById("firstname").value.trim();
- const className=document.getElementById("className").value.trim();
- const studentError=document.getElementById("student-error");
- const testError=document.getElementById("test-error");
- studentError.style.display="none";testError.style.display="none";
- if(!surname||!firstname||!className){studentError.style.display="block";document.getElementById("student-card").scrollIntoView({behavior:"smooth"});return}
- const answers=questions.map((_,i)=>document.querySelector('input[name="q'+i+'"]:checked'));
- if(answers.some(x=>!x)){testError.style.display="block";testError.scrollIntoView({behavior:"smooth",block:"center"});return}
- const score=answers.reduce((sum,answer,i)=>sum+(Number(answer.value)===questions[i].c?1:0),0);
- const grade=gradeFor(score);
- document.getElementById("r-name").textContent=surname+" "+firstname;
- document.getElementById("r-class").textContent=className;
- document.getElementById("r-score").textContent=score+" из 20";
- document.getElementById("r-points").textContent=score+" из 20";
- document.getElementById("r-grade").textContent=grade;
- document.getElementById("grade-number").textContent=grade;
- document.getElementById("result-message").textContent=grade===5?"Отличный результат!":grade===4?"Хорошая работа!":grade===3?"Зачтён минимальный необходимый уровень.":"Рекомендуется повторить изученные темы и разобрать ошибки.";
- document.getElementById("result").style.display="block";
- document.getElementById("result").scrollIntoView({behavior:"smooth"});
-});
-function restart(){
- document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);
- document.getElementById("result").style.display="none";
- updateProgress();document.getElementById("test-card").scrollIntoView({behavior:"smooth"});
+const gradeLevel = 10;
+const form = document.getElementById("send-result");
+const submit = document.getElementById("submit");
+const start = document.getElementById("start");
+let sending = false;
+let lastSignature = "";
+let lastId = "";
+function studentData(){
+ const clean = s => String(s || "").trim().replace(/\s+/g," ");
+ const surname=clean(document.getElementById("surname").value);
+ const firstname=clean(document.getElementById("firstname").value);
+ const className=clean(document.getElementById("className").value).toUpperCase().replace(/\s+/g,"");
+ const validName=s=>s.length<=60&&/^[А-Яа-яЁёA-Za-zӘәӨөҮүҔҕҤҥҺһЇїІі][А-Яа-яЁёA-Za-zӘәӨөҮүҔҕҤҥҺһЇїІі '\-]*$/.test(s);
+ return validName(surname)&&validName(firstname)&&new RegExp("^"+gradeLevel+"[А-ЯЁA-Z]?$").test(className)?{surname,firstname,className}:null;
 }
-document.getElementById("reset").addEventListener("click",restart);
-document.getElementById("again").addEventListener("click",restart);
+function showStudentError(){
+ const error=document.getElementById("student-error");
+ error.style.display="block"; error.scrollIntoView({behavior:"smooth",block:"center"});
+}
+start.addEventListener("click",()=>{
+ if(!studentData()){showStudentError();return;}
+ document.getElementById("student-error").style.display="none";
+ document.getElementById("test-card").style.display="block";
+ ["surname","firstname","className"].forEach(id=>document.getElementById(id).readOnly=true);
+ start.disabled=true;
+ document.getElementById("test-card").scrollIntoView({behavior:"smooth"});
+});
+submit.addEventListener("click",()=>{
+ if(sending)return;
+ const student=studentData(); const error=document.getElementById("test-error");
+ error.style.display="none";
+ if(!student){showStudentError();return;}
+ const selected=questions.map((_,i)=>document.querySelector('input[name="q'+i+'"]:checked'));
+ if(selected.some(x=>!x)){error.style.display="block";error.scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const answers=JSON.stringify(selected.map(x=>Number(x.value)));
+ const signature=JSON.stringify([student,answers]);
+ if(signature!==lastSignature){lastId=crypto.randomUUID();lastSignature=signature;}
+ const payload={exam:String(gradeLevel),...student,answers,id:lastId};
+ form.replaceChildren();
+ for(const [name,value] of Object.entries(payload)){
+  const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);
+ }
+ sending=true;submit.disabled=true;submit.textContent="Отправка результата…";
+ form.submit();
+});
+window.addEventListener("pageshow",()=>{sending=false;submit.disabled=false;submit.textContent="Отправить работу и узнать результат";updateProgress();});
+document.getElementById("reset").addEventListener("click",()=>{
+ if(sending)return;
+ if(!confirm("Сбросить все выбранные ответы?"))return;
+ document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);
+ updateProgress();document.getElementById("test-error").style.display="none";
+});
 </script>
 </body>
 </html>
